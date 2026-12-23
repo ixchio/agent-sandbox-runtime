@@ -114,3 +114,33 @@ print(fibonacci(10))
 
         assert result.exit_code == 0
         assert "55" in result.stdout
+
+    async def test_no_network(self, sandbox_manager):
+        """Code in the sandbox cannot reach the internet."""
+        request = ExecutionRequest(
+            code="import socket; socket.create_connection(('1.1.1.1', 53), 2)",
+        )
+
+        result = await sandbox_manager.execute(request)
+
+        assert result.exit_code != 0
+        assert "Network is unreachable" in result.stderr
+
+    async def test_fork_bomb_is_stopped(self, sandbox_manager):
+        """The process limit is reached long before 1000 processes."""
+        code = """
+import os, time
+made = 0
+try:
+    while made < 1000:
+        if os.fork() == 0:
+            time.sleep(2)
+            os._exit(0)
+        made += 1
+except OSError:
+    print("stopped at", made)
+"""
+        result = await sandbox_manager.execute(ExecutionRequest(code=code))
+
+        assert result.exit_code == 0
+        assert "stopped at" in result.stdout

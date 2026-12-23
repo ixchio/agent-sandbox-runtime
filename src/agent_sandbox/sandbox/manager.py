@@ -314,6 +314,7 @@ class SandboxManager:
             memswap_limit=f"{request.memory_limit_mb}m",  # No swap
             cpu_period=100000,
             cpu_quota=int(self.settings.sandbox_cpu_limit * 100000),
+            pids_limit=128,  # Stops fork bombs
             # Security constraints
             network_disabled=not request.network_enabled,
             read_only=False,  # Allow /tmp writes
