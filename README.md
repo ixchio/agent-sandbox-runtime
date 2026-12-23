@@ -13,7 +13,7 @@
 
 <br/>
 
-[🚀 **Quick Start**](#-quick-start) &nbsp;•&nbsp; [📖 **Documentation**](docs/) &nbsp;•&nbsp; [⚔️ **Battle Benchmarks**](#-benchmarks--performance)
+[🚀 **Quick Start**](#-quick-start) &nbsp;•&nbsp; [📖 **Documentation**](docs/) &nbsp;•&nbsp; [⚔️ **Battle Benchmarks**](#%EF%B8%8F-benchmarks--performance)
 
 </div>
 
@@ -138,8 +138,8 @@ The repo ships 35 small coding problems: algorithms, error recovery, data, math,
 
 | Model, running locally on a CPU | First try | With retries |
 |:--------------------------------|:---------:|:------------:|
-| Qwen2.5-Coder 7B (the default for Ollama) | 34 / 35 | **35 / 35** |
-| Qwen2.5-Coder 1.5B | 27 / 35 | **29 / 35** |
+| Qwen2.5-Coder 7B (the default for Ollama) | 34/35 | **35/35** |
+| Qwen2.5-Coder 1.5B | 27/35 | **29/35** |
 
 ```bash
 agent-sandbox benchmark --suite full --output results.json
@@ -151,7 +151,7 @@ agent-sandbox benchmark --suite full --output results.json
 
 ## 🚀 Quick Start
 
-Get up and running faster than you can say "Segmentational Fault".
+Get up and running faster than you can say "Segmentation Fault".
 
 You need Docker running, and one model: a free [Groq](https://console.groq.com) key, or a local one through [Ollama](https://ollama.com).
 

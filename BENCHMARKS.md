@@ -16,8 +16,8 @@
 
 | Model | First try | With retries | Median time per problem |
 |-------|-----------|--------------|-------------------------|
-| Qwen2.5-Coder 7B | 34 / 35 | 35 / 35 | 43 s |
-| Qwen2.5-Coder 1.5B | 27 / 35 | 29 / 35 | 11 s |
+| Qwen2.5-Coder 7B | 34/35 | 35/35 | 43 s |
+| Qwen2.5-Coder 1.5B | 27/35 | 29/35 | 11 s |
 
 One run per model on 2026-12-23. Both ran locally through Ollama 0.40.25 with Q4_K_M weights, on 4 cores of an Intel Xeon server CPU (2.3 GHz, with AMX) and no GPU, so expect other times on your machine. Every answer is in [`benchmarks/`](benchmarks).
 
