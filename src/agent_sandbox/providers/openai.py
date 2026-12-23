@@ -11,20 +11,14 @@ from collections.abc import AsyncIterator
 import structlog
 from openai import AsyncOpenAI
 
-from agent_sandbox.providers.base import LLMProvider, LLMResponse, ProviderConfig
+from agent_sandbox.providers.base import (
+    MIN_TOKENS_WITH_THINKING,
+    LLMProvider,
+    LLMResponse,
+    ProviderConfig,
+)
 
 logger = structlog.get_logger()
-
-
-# OpenAI GPT models
-OPENAI_MODELS = {
-    "gpt-4o": "GPT-4o - Best overall",
-    "gpt-4o-mini": "GPT-4o Mini - Fast and cheap",
-    "gpt-4-turbo": "GPT-4 Turbo - Previous gen",
-    "gpt-3.5-turbo": "GPT-3.5 Turbo - Fastest, cheapest",
-    "o1-preview": "O1 Preview - Reasoning model",
-    "o1-mini": "O1 Mini - Fast reasoning",
-}
 
 
 class OpenAIProvider(LLMProvider):
@@ -67,8 +61,10 @@ class OpenAIProvider(LLMProvider):
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
             ],
-            temperature=temperature or self.config.temperature,
-            max_tokens=max_tokens or self.config.max_tokens,
+            # No temperature: models that reason accept only the default.
+            max_completion_tokens=max(
+                max_tokens or self.config.max_tokens, MIN_TOKENS_WITH_THINKING
+            ),
         )
 
         latency_ms = (time.time() - start_time) * 1000
@@ -100,8 +96,10 @@ class OpenAIProvider(LLMProvider):
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
             ],
-            temperature=temperature or self.config.temperature,
-            max_tokens=max_tokens or self.config.max_tokens,
+            # No temperature: models that reason accept only the default.
+            max_completion_tokens=max(
+                max_tokens or self.config.max_tokens, MIN_TOKENS_WITH_THINKING
+            ),
             response_format={"type": "json_object"},
         )
 
@@ -131,8 +129,7 @@ class OpenAIProvider(LLMProvider):
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
             ],
-            temperature=temperature or self.config.temperature,
-            max_tokens=self.config.max_tokens,
+            max_completion_tokens=max(self.config.max_tokens, MIN_TOKENS_WITH_THINKING),
             stream=True,
         )
 

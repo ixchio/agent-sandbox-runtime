@@ -11,13 +11,13 @@ log = structlog.get_logger()
 ProviderType = Literal["groq", "openrouter", "anthropic", "google", "ollama", "openai", "cerebras"]
 
 DEFAULTS = {
-    "groq": "llama-3.3-70b-versatile",
+    "groq": "openai/gpt-oss-120b",
     "openrouter": "meta-llama/llama-3.3-70b-instruct:free",
-    "anthropic": "claude-3-5-sonnet-20241022",
-    "google": "gemini-1.5-flash",
+    "anthropic": "claude-sonnet-5-6",
+    "google": "gemini-3.8-flash",
     "ollama": "qwen2.5-coder:7b",
-    "openai": "gpt-4o-mini",
-    "cerebras": "llama-3.3-70b",
+    "openai": "gpt-6-luna",
+    "cerebras": "gpt-oss-120b",
 }
 
 

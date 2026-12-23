@@ -73,11 +73,11 @@ Every line of code runs inside an ephemeral Docker container. These are the defa
 *   **Ephemeral:** Container dies immediately after execution. No persistence. `[CLEAN]`
 
 ### 🔌 Provider Agnostic Layer
-Switch intelligence providers instantly via `.env`. logic remains the same.
-*   `GROQ` (Llama 3 70B) - *Recommended for speed*
-*   `OPENAI` (GPT-4o) - *Best for complex logic*
-*   `ANTHROPIC` (Claude 3.5 Sonnet) - *Best for code quality*
-*   `OLLAMA` (DeepSeek Coder / Qwen) - *100% Local & Private*
+Switch intelligence providers via `.env`. The logic remains the same.
+*   `GROQ` (GPT-OSS 120B) - *Free key, fast*
+*   `OPENAI` (GPT-6 Luna)
+*   `ANTHROPIC` (Claude Sonnet 5.6)
+*   `OLLAMA` (Qwen2.5-Coder 7B) - *100% Local & Private*
 
 ### 💾 Memory & State (LangGraph)
 A LangGraph state machine carries the whole context through the reflection loop.
@@ -150,7 +150,7 @@ Adjust your runtime environment via `.env` or environment variables.
 
 | Variable | Description | Default |
 |:---------|:------------|:--------:|
-| `LLM_PROVIDER` | Choose your champion: `groq`, `openai`, `anthropic`, `ollama` | `groq` |
+| `LLM_PROVIDER` | Choose your champion: `groq`, `openai`, `anthropic`, `google`, `openrouter`, `cerebras`, `ollama` | `groq` |
 | `MAX_REFLEXION_ATTEMPTS` | How many times to try fixing bugs before giving up? | `3` |
 | `SANDBOX_TIMEOUT_SECONDS` | Max execution time (prevent infinite loops) | `5.0` |
 | `LLM_TIMEOUT_SECONDS` | How long one model call may take. Raise it for local models on a slow machine | `30.0` |

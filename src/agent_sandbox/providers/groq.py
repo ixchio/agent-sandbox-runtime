@@ -10,12 +10,6 @@ from agent_sandbox.providers.base import LLMProvider, LLMResponse, ProviderConfi
 
 log = structlog.get_logger()
 
-MODELS = {
-    "llama-3.3-70b-versatile": "Best for code",
-    "llama-3.1-8b-instant": "Fastest",
-    "mixtral-8x7b-32768": "Good balance",
-}
-
 
 class GroqProvider(LLMProvider):
     """Groq API - 100+ tokens/sec inference."""

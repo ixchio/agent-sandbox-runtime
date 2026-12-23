@@ -13,7 +13,6 @@ services:
     environment:
       - GROQ_API_KEY=${GROQ_API_KEY}
       - LLM_PROVIDER=groq
-      - LLM_MODEL=llama-3.3-70b-versatile
       - QDRANT_HOST=qdrant
       - REDIS_URL=redis://redis:6379/0
     volumes:

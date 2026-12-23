@@ -17,21 +17,6 @@ from agent_sandbox.providers.base import LLMProvider, LLMResponse, ProviderConfi
 logger = structlog.get_logger()
 
 
-# Popular OpenRouter models for code
-OPENROUTER_MODELS = {
-    # Free models
-    "meta-llama/llama-3.3-70b-instruct:free": "Llama 3.3 70B (Free)",
-    "qwen/qwen-2.5-coder-32b-instruct:free": "Qwen 2.5 Coder 32B (Free)",
-    "deepseek/deepseek-chat:free": "DeepSeek Chat (Free)",
-    # Premium models
-    "anthropic/claude-3.5-sonnet": "Claude 3.5 Sonnet",
-    "openai/gpt-4o": "GPT-4o",
-    "google/gemini-pro-1.5": "Gemini Pro 1.5",
-    "deepseek/deepseek-coder": "DeepSeek Coder",
-    "mistralai/codestral-latest": "Codestral",
-}
-
-
 class OpenRouterProvider(LLMProvider):
     """
     OpenRouter API provider.

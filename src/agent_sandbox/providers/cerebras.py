@@ -18,14 +18,6 @@ from agent_sandbox.providers.base import LLMProvider, LLMResponse, ProviderConfi
 logger = structlog.get_logger()
 
 
-# Cerebras available models
-CEREBRAS_MODELS = {
-    "llama-3.3-70b": "Llama 3.3 70B - Best for code",
-    "llama-3.1-70b": "Llama 3.1 70B - Previous gen",
-    "llama-3.1-8b": "Llama 3.1 8B - Fast",
-}
-
-
 class CerebrasProvider(LLMProvider):
     """
     Cerebras Cloud API provider.

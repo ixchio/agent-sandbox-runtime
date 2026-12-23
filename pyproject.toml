@@ -113,6 +113,10 @@ select = [
 ]
 ignore = ["E501", "B008", "B904"]
 
+[tool.ruff.lint.per-file-ignores]
+# Every provider takes a temperature, but some APIs reject it.
+"src/agent_sandbox/providers/*" = ["ARG002"]
+
 [tool.ruff.lint.isort]
 known-first-party = ["agent_sandbox"]
 

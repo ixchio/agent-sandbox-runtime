@@ -15,4 +15,3 @@ min_machines_running = 0
 
 [env]
 LLM_PROVIDER = "groq"
-LLM_MODEL = "llama-3.3-70b-versatile"

@@ -12,18 +12,14 @@ from collections.abc import AsyncIterator
 import httpx
 import structlog
 
-from agent_sandbox.providers.base import LLMProvider, LLMResponse, ProviderConfig
+from agent_sandbox.providers.base import (
+    MIN_TOKENS_WITH_THINKING,
+    LLMProvider,
+    LLMResponse,
+    ProviderConfig,
+)
 
 logger = structlog.get_logger()
-
-
-# Gemini models
-GOOGLE_MODELS = {
-    "gemini-2.0-flash-exp": "Gemini 2.0 Flash (Experimental) - Latest",
-    "gemini-1.5-pro": "Gemini 1.5 Pro - Best for complex tasks",
-    "gemini-1.5-flash": "Gemini 1.5 Flash - Fast and efficient",
-    "gemini-1.5-flash-8b": "Gemini 1.5 Flash 8B - Fastest",
-}
 
 
 class GoogleProvider(LLMProvider):
@@ -72,7 +68,9 @@ class GoogleProvider(LLMProvider):
                 "contents": [{"parts": [{"text": user_prompt}]}],
                 "generationConfig": {
                     "temperature": temperature or self.config.temperature,
-                    "maxOutputTokens": max_tokens or self.config.max_tokens,
+                    "maxOutputTokens": max(
+                        max_tokens or self.config.max_tokens, MIN_TOKENS_WITH_THINKING
+                    ),
                 },
             },
         )
@@ -121,7 +119,9 @@ class GoogleProvider(LLMProvider):
                 "contents": [{"parts": [{"text": user_prompt}]}],
                 "generationConfig": {
                     "temperature": temperature or self.config.temperature,
-                    "maxOutputTokens": max_tokens or self.config.max_tokens,
+                    "maxOutputTokens": max(
+                        max_tokens or self.config.max_tokens, MIN_TOKENS_WITH_THINKING
+                    ),
                     "responseMimeType": "application/json",
                 },
             },
@@ -167,7 +167,7 @@ class GoogleProvider(LLMProvider):
                 "contents": [{"parts": [{"text": user_prompt}]}],
                 "generationConfig": {
                     "temperature": temperature or self.config.temperature,
-                    "maxOutputTokens": self.config.max_tokens,
+                    "maxOutputTokens": max(self.config.max_tokens, MIN_TOKENS_WITH_THINKING),
                 },
             },
         ) as response:

@@ -4,19 +4,14 @@ from collections.abc import AsyncIterator
 import httpx
 import structlog
 
-from agent_sandbox.providers.base import LLMProvider, LLMResponse, ProviderConfig
+from agent_sandbox.providers.base import (
+    MIN_TOKENS_WITH_THINKING,
+    LLMProvider,
+    LLMResponse,
+    ProviderConfig,
+)
 
 logger = structlog.get_logger()
-
-
-# Anthropic Claude models
-ANTHROPIC_MODELS = {
-    "claude-3-5-sonnet-20241022": "Claude 3.5 Sonnet (Latest) - Best for code",
-    "claude-3-5-haiku-20241022": "Claude 3.5 Haiku (Latest) - Fast and capable",
-    "claude-3-opus-20240229": "Claude 3 Opus - Most powerful",
-    "claude-3-sonnet-20240229": "Claude 3 Sonnet - Balanced",
-    "claude-3-haiku-20240307": "Claude 3 Haiku - Fastest",
-}
 
 
 class AnthropicProvider(LLMProvider):
@@ -57,8 +52,8 @@ class AnthropicProvider(LLMProvider):
                 "messages": [
                     {"role": "user", "content": user_prompt},
                 ],
-                "temperature": temperature or self.config.temperature,
-                "max_tokens": max_tokens or self.config.max_tokens,
+                # No temperature: current Claude models reject it.
+                "max_tokens": max(max_tokens or self.config.max_tokens, MIN_TOKENS_WITH_THINKING),
             },
         )
         response.raise_for_status()
@@ -126,8 +121,7 @@ Start your response with '{' and end with '}'. Nothing else."""
                 "messages": [
                     {"role": "user", "content": user_prompt},
                 ],
-                "temperature": temperature or self.config.temperature,
-                "max_tokens": self.config.max_tokens,
+                "max_tokens": max(self.config.max_tokens, MIN_TOKENS_WITH_THINKING),
                 "stream": True,
             },
         ) as response:

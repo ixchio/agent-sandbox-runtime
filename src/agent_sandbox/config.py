@@ -31,13 +31,13 @@ class Settings(BaseSettings):
     cerebras_api_key: SecretStr | None = None
 
     # Models
-    groq_model: str = "llama-3.3-70b-versatile"
+    groq_model: str = "openai/gpt-oss-120b"
     openrouter_model: str = "meta-llama/llama-3.3-70b-instruct:free"
-    anthropic_model: str = "claude-3-5-sonnet-20241022"
-    google_model: str = "gemini-1.5-flash"
+    anthropic_model: str = "claude-sonnet-5-6"
+    google_model: str = "gemini-3.8-flash"
     ollama_model: str = "qwen2.5-coder:7b"
-    openai_model: str = "gpt-4o-mini"
-    cerebras_model: str = "llama-3.3-70b"
+    openai_model: str = "gpt-6-luna"
+    cerebras_model: str = "gpt-oss-120b"
     ollama_base_url: str = "http://localhost:11434"
 
     # Time limit for one model call. Raise it for local models on a slow machine.

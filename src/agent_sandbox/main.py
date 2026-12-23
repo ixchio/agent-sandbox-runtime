@@ -45,7 +45,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         "Starting Agent Sandbox Runtime",
         version="0.1.0",
         provider=settings.llm_provider,
-        model=settings.llm_model,
+        model=settings.get_provider_model(),
     )
 
     # Initialize sandbox manager

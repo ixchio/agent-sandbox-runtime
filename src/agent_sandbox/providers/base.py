@@ -7,6 +7,9 @@ from typing import Any
 
 from pydantic import BaseModel
 
+# Some models think before they answer, and that counts toward the output limit.
+MIN_TOKENS_WITH_THINKING = 8192
+
 
 @dataclass
 class ProviderConfig:
