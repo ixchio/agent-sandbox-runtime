@@ -215,7 +215,10 @@ class SandboxManager:
             if result.exit_code == 0 and not result.timed_out:
                 result.status = ExecutionStatus.SUCCESS
             else:
-                result.stderr = full_output
+                # Python prints a traceback before it flushes normal output, so in the
+                # combined log the error can sit above everything the program printed.
+                errors = container.logs(stdout=False, stderr=True)
+                result.stderr = errors.decode("utf-8", errors="replace") or full_output
                 if not result.timed_out:
                     result.status = ExecutionStatus.ERROR
 

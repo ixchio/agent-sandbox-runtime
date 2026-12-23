@@ -9,6 +9,7 @@ from agent_sandbox.config import Settings, get_settings
 from agent_sandbox.contracts.agent_output import AgentOutput
 from agent_sandbox.providers.base import LLMProvider
 from agent_sandbox.providers.factory import create_provider
+from agent_sandbox.sandbox.models import ExecutionResult
 
 log = structlog.get_logger()
 
@@ -39,7 +40,10 @@ PREVIOUS CODE:
 ```
 
 ERROR:
-{error_context}
+{error}
+
+REVIEW:
+{critique}
 
 Return fixed code in JSON format with code, dependencies, reasoning, confidence fields."""
 
@@ -74,10 +78,13 @@ class GeneratorNode:
             system = SYSTEM_PROMPT
             user = f"Task: {task}"
         else:
-            prev_code = state.get("code", "")
-            error = state.get("critique", "") or self._extract_error(state)
             system = SYSTEM_PROMPT
-            user = RETRY_PROMPT.format(task=task, previous_code=prev_code, error_context=error)
+            user = RETRY_PROMPT.format(
+                task=task,
+                previous_code=state.get("code", ""),
+                error=ExecutionResult(**state.get("execution_result", {})).get_error_summary(),
+                critique=state.get("critique") or "none",
+            )
 
         try:
             resp = await self.provider.generate_json(
@@ -119,12 +126,3 @@ class GeneratorNode:
             return AgentOutput(
                 code=data["code"], dependencies=[], reasoning="Extracted", confidence=0.5
             )
-
-    def _extract_error(self, state: dict) -> str:
-        result = state.get("execution_result")
-        if result:
-            if hasattr(result, "get_error_summary"):
-                return result.get_error_summary()
-            if isinstance(result, dict):
-                return result.get("stderr", "") or f"Exit: {result.get('exit_code', 1)}"
-        return "Unknown error"

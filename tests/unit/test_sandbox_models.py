@@ -92,6 +92,17 @@ class TestExecutionResult:
         summary = result.get_error_summary()
         assert "Traceback" in summary or "ValueError" in summary
 
+    def test_long_error_summary_keeps_the_error(self):
+        """Python prints the error itself last, so that end has to survive the cut."""
+        frames = '  File "code.py", line 1, in step\n' * 500
+        result = ExecutionResult(
+            stderr=f"Traceback (most recent call last):\n{frames}ValueError: invalid",
+            exit_code=1,
+        )
+        summary = result.get_error_summary()
+        assert summary.endswith("ValueError: invalid")
+        assert len(summary) <= 2000
+
     def test_timeout_error_summary(self):
         """Test timeout error summary."""
         result = ExecutionResult(

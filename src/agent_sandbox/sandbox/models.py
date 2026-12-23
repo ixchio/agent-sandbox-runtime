@@ -84,7 +84,7 @@ class ExecutionResult(BaseModel):
             # Find traceback error
             for i, line in enumerate(lines):
                 if line.startswith(("Error:", "Exception:", "Traceback")):
-                    return "\n".join(lines[i:])
+                    return "\n".join(lines[i:])[-2000:]  # Python names the error last
             return self.stderr[-1000:]  # Last 1000 chars
         if self.exit_code != 0:
             return f"Process exited with code {self.exit_code}"

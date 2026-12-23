@@ -8,6 +8,7 @@ import structlog
 from agent_sandbox.config import Settings, get_settings
 from agent_sandbox.providers.base import LLMProvider
 from agent_sandbox.providers.factory import create_provider
+from agent_sandbox.sandbox.models import ExecutionResult
 
 log = structlog.get_logger()
 
@@ -52,18 +53,10 @@ class CriticNode:
         """Review failed code. Called by LangGraph."""
         task = state.get("task", "")
         code = state.get("code", "")
-        result = state.get("execution_result", {})
+        result = ExecutionResult(**state.get("execution_result", {}))
         attempt = state.get("attempt", 1)
 
-        stderr = result.get("stderr", "")
-        exit_code = result.get("exit_code", 1)
-        timed_out = result.get("timed_out", False)
-
-        error = stderr
-        if timed_out:
-            error = f"Timed out. {stderr}"
-
-        log.info("Critiquing", attempt=attempt, exit_code=exit_code)
+        log.info("Critiquing", attempt=attempt, exit_code=result.exit_code)
 
         prompt = f"""TASK: {task}
 
@@ -72,8 +65,8 @@ CODE:
 {code}
 ```
 
-ERROR (exit {exit_code}):
-{error[:2000]}
+ERROR (exit {result.exit_code}):
+{result.get_error_summary()}
 
 Attempt {attempt} of {state.get("max_attempts", 3)}. Analyze and suggest fix."""
 
@@ -95,7 +88,7 @@ Attempt {attempt} of {state.get("max_attempts", 3)}. Analyze and suggest fix."""
             return {"critique": critique, "should_retry": should_retry}
         except Exception as e:
             log.error("Critique failed", error=str(e))
-            return {"critique": f"Review failed: {e}", "should_retry": True}
+            return {"critique": "", "should_retry": True}
 
     def _parse(self, content: str) -> dict:
         try:

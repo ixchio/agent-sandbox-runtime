@@ -64,6 +64,14 @@ class TestSandboxManager:
         assert result.exit_code != 0
         assert "ValueError" in result.stderr
 
+    async def test_error_is_not_buried_in_output(self, sandbox_manager):
+        """Python flushes its normal output after the traceback, so the log ends with rows."""
+        code = "for i in range(3000):\n    print('row', i)\nint('x')"
+        result = await sandbox_manager.execute(ExecutionRequest(code=code))
+
+        assert "row 2999" in result.stdout
+        assert "ValueError: invalid literal for int()" in result.get_error_summary()
+
     async def test_syntax_error(self, sandbox_manager):
         """Test syntax error handling."""
         request = ExecutionRequest(

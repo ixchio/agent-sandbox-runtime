@@ -31,10 +31,13 @@ class FakeModel:
         self.answers = list(answers)
         self.generator_prompts: list[str] = []
         self.critic_prompts: list[str] = []
+        self.critic_is_down = False
 
     async def generate_json(self, system_prompt: str, user_prompt: str, **_) -> SimpleNamespace:
         if system_prompt == critic.SYSTEM_PROMPT:
             self.critic_prompts.append(user_prompt)
+            if self.critic_is_down:
+                raise TimeoutError
             return SimpleNamespace(
                 content=json.dumps({"diagnosis": "total is missing", "fix_suggestion": "define it"})
             )
@@ -60,8 +63,9 @@ class FakeSandbox:
 def run_loop(monkeypatch):
     """Run the real graph on scripted answers and return the result, the model and the sandbox."""
 
-    async def run(*answers: str):
+    async def run(*answers: str, critic_is_down: bool = False):
         model, sandbox = FakeModel(*answers), FakeSandbox()
+        model.critic_is_down = critic_is_down
         for node in (generator, critic):
             monkeypatch.setattr(node, "create_provider", lambda **_: model)
         agent = AgentGraph(sandbox, Settings(_env_file=None, llm_provider="ollama"))
@@ -81,8 +85,15 @@ class TestReflexionLoop:
         assert result["final_output"] == "1\n"
         for part in ("Print the total", BROKEN, ERROR):
             assert part in model.critic_prompts[0]
-        for part in ("Print the total", BROKEN, "total is missing"):
+        for part in ("Print the total", BROKEN, ERROR, "total is missing"):
             assert part in model.generator_prompts[1]
+
+    async def test_retry_sees_the_error_when_the_critic_is_down(self, run_loop):
+        """The critic is a second model call, and it can time out."""
+        result, model, _ = await run_loop(reply(BROKEN), reply(FIXED), critic_is_down=True)
+
+        assert result["success"]
+        assert ERROR in model.generator_prompts[1]
 
     async def test_result_reports_the_final_code_and_attempts(self, run_loop):
         """The benchmark and the CLI read both of these."""
