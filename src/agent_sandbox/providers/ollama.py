@@ -54,7 +54,7 @@ class OllamaProvider(LLMProvider):
         super().__init__(config)
         self.client = httpx.AsyncClient(
             base_url=config.base_url or self.DEFAULT_URL,
-            timeout=config.timeout * 2,  # Local models can be slower
+            timeout=config.timeout,
         )
 
     async def generate(

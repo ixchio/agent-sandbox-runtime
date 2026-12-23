@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Every retry gets the task, the last code and the error, and the loop stops after 3 attempts
 - Default models that providers had shut down, including the Groq one in the Quick Start
 - `agent-sandbox serve` crashed at startup
+- A local model that had to load first ran into a hidden 60 second limit, and the error was empty
 - One benchmark answer key rejected a correct answer
 
 ### Changed
@@ -18,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The benchmark reports first try and with retries, and `--output` saves every result
 
 ### Added
-- `LLM_TIMEOUT_SECONDS`, for local models on slow machines
+- `LLM_TIMEOUT_SECONDS`, the time limit for one model call
 - Measured results for Qwen2.5-Coder 7B and 1.5B
 
 ### Removed

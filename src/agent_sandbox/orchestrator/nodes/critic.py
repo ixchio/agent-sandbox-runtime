@@ -45,7 +45,7 @@ class CriticNode:
                 api_key=self.settings.get_provider_api_key(),
                 model=self.settings.get_provider_model(),
                 base_url=self.settings.get_provider_base_url(),
-                timeout=self.settings.llm_timeout_seconds,
+                timeout=self.settings.get_llm_timeout(),
             )
         return self._provider
 
@@ -87,7 +87,7 @@ Attempt {attempt} of {state.get("max_attempts", 3)}. Analyze and suggest fix."""
 
             return {"critique": critique, "should_retry": should_retry}
         except Exception as e:
-            log.error("Critique failed", error=str(e))
+            log.error("Critique failed", error=str(e) or type(e).__name__)
             return {"critique": "", "should_retry": True}
 
     def _parse(self, content: str) -> dict:

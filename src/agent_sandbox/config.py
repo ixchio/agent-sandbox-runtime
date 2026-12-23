@@ -40,8 +40,9 @@ class Settings(BaseSettings):
     cerebras_model: str = "gpt-oss-120b"
     ollama_base_url: str = "http://localhost:11434"
 
-    # Time limit for one model call. Raise it for local models on a slow machine.
-    llm_timeout_seconds: float = Field(default=30.0, ge=1.0)
+    # Time limit for one model call. Unset means 30 seconds, or 300 for Ollama,
+    # which may have to load the model first.
+    llm_timeout_seconds: float | None = Field(default=None, ge=1.0)
 
     # Sandbox
     sandbox_timeout_seconds: float = Field(default=5.0, ge=1.0, le=60.0)
@@ -98,6 +99,12 @@ class Settings(BaseSettings):
             "cerebras": self.cerebras_model,
         }
         return models.get(self.llm_provider, "")
+
+    def get_llm_timeout(self) -> float:
+        """Get the time limit for one model call."""
+        if self.llm_timeout_seconds is not None:
+            return self.llm_timeout_seconds
+        return 300.0 if self.llm_provider == "ollama" else 30.0
 
     def get_provider_base_url(self) -> str | None:
         """Get base URL for active provider."""

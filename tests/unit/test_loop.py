@@ -27,7 +27,7 @@ def reply(code: str, **fields) -> str:
 class FakeModel:
     """Gives the scripted answers in order, repeats the last one, and records every prompt."""
 
-    def __init__(self, *answers: str) -> None:
+    def __init__(self, *answers: str | Exception) -> None:
         self.answers = list(answers)
         self.generator_prompts: list[str] = []
         self.critic_prompts: list[str] = []
@@ -43,6 +43,8 @@ class FakeModel:
             )
         self.generator_prompts.append(user_prompt)
         answer = self.answers.pop(0) if len(self.answers) > 1 else self.answers[0]
+        if isinstance(answer, Exception):
+            raise answer
         return SimpleNamespace(content=answer)
 
 
@@ -63,7 +65,7 @@ class FakeSandbox:
 def run_loop(monkeypatch):
     """Run the real graph on scripted answers and return the result, the model and the sandbox."""
 
-    async def run(*answers: str, critic_is_down: bool = False):
+    async def run(*answers: str | Exception, critic_is_down: bool = False):
         model, sandbox = FakeModel(*answers), FakeSandbox()
         model.critic_is_down = critic_is_down
         for node in (generator, critic):
@@ -124,3 +126,10 @@ class TestReflexionLoop:
         assert sandbox.ran == [FIXED]
         assert "Blocked: eval()" in model.critic_prompts[0]
         assert result["success"]
+
+    async def test_a_timeout_is_named_in_the_result(self, run_loop):
+        """Timeouts carry no message, so the error used to be empty."""
+        result, _, sandbox = await run_loop(TimeoutError())
+
+        assert sandbox.ran == []
+        assert "TimeoutError" in result["final_output"]

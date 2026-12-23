@@ -13,6 +13,7 @@ from fastapi.testclient import TestClient
 
 from agent_sandbox import main
 from agent_sandbox.config import Settings
+from agent_sandbox.orchestrator.nodes.generator import GeneratorNode
 from agent_sandbox.providers.anthropic import AnthropicProvider
 from agent_sandbox.providers.base import ProviderConfig
 from agent_sandbox.providers.factory import DEFAULTS
@@ -81,3 +82,17 @@ def test_api_server_starts(monkeypatch):
     monkeypatch.setattr(main.SandboxManager, "cleanup", nothing)
     with TestClient(main.app) as client:
         assert client.get("/health").status_code == 200
+
+
+@pytest.mark.parametrize(
+    "settings, seconds",
+    [
+        ({"llm_provider": "groq", "groq_api_key": "test"}, 30),
+        ({"llm_provider": "ollama"}, 300),
+        ({"llm_provider": "ollama", "llm_timeout_seconds": 45}, 45),
+    ],
+)
+def test_time_limit_for_one_model_call(settings, seconds):
+    limit = GeneratorNode(Settings(_env_file=None, **settings)).provider.client.timeout
+
+    assert getattr(limit, "read", limit) == seconds

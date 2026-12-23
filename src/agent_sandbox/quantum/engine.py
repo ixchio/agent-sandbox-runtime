@@ -88,7 +88,7 @@ class QuantumFluxEngine:
                 self.settings.get_provider_api_key(),
                 self.settings.get_provider_model(),
                 base_url=self.settings.get_provider_base_url(),
-                timeout=self.settings.llm_timeout_seconds,
+                timeout=self.settings.get_llm_timeout(),
             )
         return self._provider
 

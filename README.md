@@ -153,7 +153,7 @@ Adjust your runtime environment via `.env` or environment variables.
 | `LLM_PROVIDER` | Choose your champion: `groq`, `openai`, `anthropic`, `google`, `openrouter`, `cerebras`, `ollama` | `groq` |
 | `MAX_REFLEXION_ATTEMPTS` | How many times to try fixing bugs before giving up? | `3` |
 | `SANDBOX_TIMEOUT_SECONDS` | Max execution time (prevent infinite loops) | `5.0` |
-| `LLM_TIMEOUT_SECONDS` | How long one model call may take. Raise it for local models on a slow machine | `30.0` |
+| `LLM_TIMEOUT_SECONDS` | How long one model call may take | `30`, or `300` for Ollama |
 
 ---
 

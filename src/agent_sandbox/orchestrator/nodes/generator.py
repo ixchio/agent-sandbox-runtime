@@ -63,7 +63,7 @@ class GeneratorNode:
                 api_key=self.settings.get_provider_api_key(),
                 model=self.settings.get_provider_model(),
                 base_url=self.settings.get_provider_base_url(),
-                timeout=self.settings.llm_timeout_seconds,
+                timeout=self.settings.get_llm_timeout(),
             )
         return self._provider
 
@@ -106,8 +106,9 @@ class GeneratorNode:
                 "attempt": attempt,
             }
         except Exception as e:
-            log.error("Generation failed", error=str(e))
-            return {"code": "", "reasoning": f"Failed: {e}", "attempt": attempt}
+            error = str(e) or type(e).__name__  # A timeout has no message of its own
+            log.error("Generation failed", error=error)
+            return {"code": "", "reasoning": f"Failed: {error}", "attempt": attempt}
 
     def _parse(self, content: str) -> AgentOutput:
         try:
