@@ -16,22 +16,22 @@ When you run `agent-sandbox run "Calculate fibonacci(10)"`, here's exactly what 
 │                                                                             │
 │  2. RUNTIME INITIALIZATION                                                  │
 │     └── Load .env → Create Settings → Initialize SandboxManager             │
-│     └── Warm Docker container pool (pre-create containers)                  │
+│     └── Connect to Docker and find the sandbox image                        │
 │                                                                             │
 │  3. LANGGRAPH WORKFLOW                                                      │
 │     └── Create state machine → Set initial state → Start execution          │
 │                                                                             │
 │  4. [GENERATE NODE]                                                         │
 │     └── Build prompt with task + examples                                   │
-│     └── Call LLM (e.g., Groq llama-3.3-70b)                                 │
+│     └── Call LLM (e.g., Groq gpt-oss-120b)                                  │
 │     └── Parse response → Extract code + dependencies + reasoning            │
 │                                                                             │
 │  5. [EXECUTE NODE]                                                          │
-│     └── Get container from pool (or create new)                             │
-│     └── Inject code into container /tmp/code.py                             │
-│     └── Run with timeout: python /tmp/code.py                               │
+│     └── Create a fresh container                                            │
+│     └── Mount the code read-only at /sandbox/code.py                        │
+│     └── Run with timeout: python /sandbox/code.py                           │
 │     └── Capture stdout, stderr, exit_code                                   │
-│     └── Return container to pool                                            │
+│     └── Remove the container                                                │
 │                                                                             │
 │  6. [DECISION]                                                              │
 │     ├── exit_code == 0? → SUCCESS → Go to step 9                            │
@@ -75,10 +75,8 @@ class ReflexionLoop:
         
         while state["attempt"] < MAX_ATTEMPTS:
             # GENERATE: Create code from task description
-            code = self.generator.generate(
-                task=state["task"],
-                previous_failures=state["history"]  # Learning from mistakes
-            )
+            # On a retry it also gets the last code, its error and the critique
+            code = self.generator.generate(state)
             
             # EXECUTE: Run in Docker sandbox
             result = self.sandbox.execute(code)
@@ -179,58 +177,35 @@ for user in sample_data:
 ```python
 # From sandbox/manager.py
 
-container = docker.containers.run(
+container = client.containers.create(
     image="agent-sandbox-python:latest",
-    command=["python", "/tmp/code.py"],
+    command=["python", "/sandbox/code.py"],
     
     # RESOURCE LIMITS
     mem_limit="256m",         # 256MB max memory
     memswap_limit="256m",     # No swap
     cpu_period=100000,
     cpu_quota=50000,          # 0.5 CPU cores
+    pids_limit=128,           # Stops fork bombs
     
     # SECURITY
     network_disabled=True,    # No internet access
     read_only=True,           # Read-only filesystem
+    user="nobody",
     security_opt=["no-new-privileges"],
     cap_drop=["ALL"],         # Drop all capabilities
     
     # ISOLATION
     tmpfs={"/tmp": "size=64m"},  # RAM-backed /tmp
-    volumes={code_path: {"bind": "/tmp/code.py", "mode": "ro"}},
-    
-    # EXECUTION
-    detach=True,
-    remove=True,
+    volumes={code_path: {"bind": "/sandbox/code.py", "mode": "ro"}},
 )
-```
-
-### Container Pool (Performance Optimization)
-
-Creating Docker containers takes ~500ms. To achieve sub-second responses, we pre-warm a pool:
-
-```
-┌────────────────────────────────────────────────────┐
-│                  CONTAINER POOL                    │
-│                                                    │
-│   ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐ │
-│   │Container│ │Container│ │Container│ │Container│ │
-│   │  #1     │ │  #2     │ │  #3     │ │  #4     │ │
-│   │ (ready) │ │ (ready) │ │ (in-use)│ │ (ready) │ │
-│   └─────────┘ └─────────┘ └─────────┘ └─────────┘ │
-│       ▲                        │                   │
-│       │                        │                   │
-│   Return after              Executing             │
-│   execution                 user code              │
-│                                                    │
-└────────────────────────────────────────────────────┘
 ```
 
 ## LLM Provider Abstraction
 
 ### The Interface
 
-All 6 providers implement the same interface:
+All 7 providers implement the same interface:
 
 ```python
 from abc import ABC, abstractmethod
@@ -271,6 +246,7 @@ def create_provider(provider_name: str, api_key: str, model: str) -> LLMProvider
         "google": GoogleProvider,
         "openai": OpenAIProvider,
         "ollama": OllamaProvider,
+        "cerebras": CerebrasProvider,
     }
     
     provider_class = providers[provider_name]
@@ -344,20 +320,8 @@ async def execute(self, code: str) -> ExecutionResult:
 
 ### Retry at Every Level
 
-1. **LLM calls**: Retry with exponential backoff on rate limits
-2. **Docker operations**: Retry container creation on Docker failures
-3. **Reflexion loop**: Retry entire generation on code failures
-
-## Performance Characteristics
-
-| Operation | Time | Notes |
-|-----------|------|-------|
-| Container pool warm-up | ~2s (one-time) | Creates 5 pre-warmed containers |
-| LLM generation (Groq) | ~500-1000ms | Depends on prompt length |
-| Container execution | ~100-200ms | Using pre-warmed container |
-| Error critique | ~300-500ms | Smaller prompt |
-| **Total (success)** | **~700-1200ms** | Single attempt |
-| **Total (with retry)** | **~1500-3000ms** | 2 attempts |
+1. **LLM calls**: The Groq and OpenAI clients retry rate limits with exponential backoff
+2. **Reflexion loop**: Failed code goes back to the model, up to 3 attempts in total
 
 ## Observability
 

@@ -67,11 +67,9 @@ Security features:
 
 | Use Case | Recommended Provider | Cost |
 |----------|---------------------|------|
-| Development/Testing | Groq (Llama 3.3) | Free |
-| Production (Quality) | Anthropic (Claude 3.5) | $$ |
-| Production (Speed) | Groq (Llama 3.1-8b) | Free |
-| Fully Offline | Ollama (Local models) | Free |
-| Budget production | OpenRouter (Free tier) | Free |
+| Trying it out | Groq (GPT-OSS 120B) | Free tier |
+| Harder tasks | Anthropic (Claude Sonnet 5.6) or OpenAI (GPT-6 Luna) | Paid |
+| Fully offline | Ollama (Qwen2.5-Coder 7B) | Free |
 
 ### ✅ 5. Complex Multi-Step Tasks
 
@@ -158,14 +156,14 @@ The repo ships 35 coding problems that run in the sandbox and check the printed 
 
 ## Comparison with Alternatives
 
-### vs. Code Interpreter (GPT-4)
+### vs. ChatGPT Code Interpreter
 
-| Feature | Agent Sandbox | GPT-4 Code Interpreter |
+| Feature | Agent Sandbox | ChatGPT Code Interpreter |
 |---------|--------------|------------------------|
 | Self-hosted | ✅ Yes | ❌ No |
-| Multiple LLMs | ✅ 6 providers | ❌ GPT-4 only |
+| Multiple LLMs | ✅ 7 providers | ❌ OpenAI only |
 | Customizable sandbox | ✅ Full control | ❌ Black box |
-| Cost | ✅ Free (Groq/Ollama) | 💰 Pay per use |
+| Runs offline | ✅ With Ollama | ❌ No |
 
 ### vs. Running Code Locally
 
@@ -175,15 +173,6 @@ The repo ships 35 coding problems that run in the sandbox and check the printed 
 | Resource limits | ✅ Enforced | ❌ Can exhaust |
 | Timeout protection | ✅ Automatic | ❌ Manual |
 | Cleanup | ✅ Automatic | ❌ Manual |
-
-### vs. Other Sandboxes (E2B, Modal)
-
-| Feature | Agent Sandbox | E2B/Modal |
-|---------|--------------|-----------|
-| Self-hosted | ✅ Yes | ❌ Cloud only |
-| Cost | ✅ Free | 💰 Pay per execution |
-| LLM Integration | ✅ Built-in | ❌ Separate |
-| Self-correction | ✅ Yes | ❌ Manual |
 
 ## Summary
 
@@ -203,4 +192,3 @@ The repo ships 35 coding problems that run in the sandbox and check the printed 
 - Short, self-contained Python tasks
 - Code that produces verifiable output
 - Scenarios where security matters
-- When you need 90%+ success rate

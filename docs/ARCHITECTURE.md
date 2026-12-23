@@ -67,8 +67,8 @@ The main entry point that initializes all components and provides a unified inte
 ```python
 from agent_sandbox import AgentRuntime
 
-runtime = AgentRuntime()
-result = await runtime.execute("Write a function to sort a list")
+async with AgentRuntime() as runtime:
+    result = await runtime.run("Write a function to sort a list")
 ```
 
 ### 3. Orchestrator (`agent_sandbox/orchestrator/`)
@@ -109,7 +109,7 @@ Docker-based isolated execution environment.
 
 | Component | File | Purpose |
 |-----------|------|---------|
-| **Manager** | `manager.py` | Container lifecycle, pool warming |
+| **Manager** | `manager.py` | Container lifecycle and limits |
 | **Executor** | `executor.py` | Code injection and execution |
 | **Models** | `models.py` | Request/Response types |
 
@@ -137,14 +137,15 @@ Docker-based isolated execution environment.
 
 Unified interface for multiple LLM backends:
 
-| Provider | File | Models |
-|----------|------|--------|
-| Groq | `groq_provider.py` | Llama 3.3, Mixtral |
-| OpenRouter | `openrouter_provider.py` | 100+ models |
-| Anthropic | `anthropic_provider.py` | Claude 3.5 |
-| Google | `google_provider.py` | Gemini 1.5/2.0 |
-| OpenAI | `openai_provider.py` | GPT-4o |
-| Ollama | `ollama_provider.py` | Local models |
+| Provider | File | Default model |
+|----------|------|---------------|
+| Groq | `groq.py` | `openai/gpt-oss-120b` |
+| OpenRouter | `openrouter.py` | `meta-llama/llama-3.3-70b-instruct:free` |
+| Anthropic | `anthropic.py` | `claude-sonnet-5-6` |
+| Google | `google.py` | `gemini-3.8-flash` |
+| OpenAI | `openai.py` | `gpt-6-luna` |
+| Cerebras | `cerebras.py` | `gpt-oss-120b` |
+| Ollama | `ollama.py` | `qwen2.5-coder:7b` |
 
 All providers implement the `LLMProvider` interface:
 
