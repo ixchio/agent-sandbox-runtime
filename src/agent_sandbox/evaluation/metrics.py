@@ -114,7 +114,7 @@ class MetricsCollector:
 - **Success Rate:** {summary.success_rate:.1%}
 - **Average Attempts:** {summary.average_attempts:.2f}
 - **Average Time:** {summary.average_execution_time_ms:.0f}ms
-- **Improvement over Baseline:** {summary.improvement_over_baseline:+.1f}%
+- **Passed on the First Try:** {summary.first_try_passed}
 
 ## By Category
 | Category | Total | Passed | Failed | Rate |

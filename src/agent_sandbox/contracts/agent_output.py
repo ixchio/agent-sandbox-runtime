@@ -85,6 +85,6 @@ class BenchmarkSuiteResult(BaseModel):
     results: list[BenchmarkResult]
 
     @property
-    def improvement_over_baseline(self) -> float:
-        """Improvement vs no-reflexion (60% baseline)."""
-        return (self.success_rate - 0.60) / 0.60 * 100
+    def first_try_passed(self) -> int:
+        """Problems solved without a retry. The gap to `passed` is what the loop adds."""
+        return sum(1 for r in self.results if r.passed and r.attempts == 1)

@@ -6,6 +6,7 @@ Command-line interface for the agent sandbox runtime.
 """
 
 import asyncio
+from pathlib import Path
 
 import typer
 from rich.console import Console
@@ -92,17 +93,18 @@ async def _run_task(task: str, max_attempts: int, verbose: bool):
 def benchmark(
     suite: str = typer.Option("quick", "--suite", "-s", help="Benchmark suite"),
     limit: int | None = typer.Option(None, "--limit", "-l", help="Limit problems"),
+    output: Path | None = typer.Option(None, "--output", "-o", help="Save every result as JSON"),
 ):
     """
     Run benchmark suite.
 
     Example:
-        agent-sandbox benchmark --suite full
+        agent-sandbox benchmark --suite full --output results.json
     """
-    asyncio.run(_run_benchmark(suite, limit))
+    asyncio.run(_run_benchmark(suite, limit, output))
 
 
-async def _run_benchmark(suite: str, limit: int | None):
+async def _run_benchmark(suite: str, limit: int | None, output: Path | None):
     """Run benchmark asynchronously."""
     from agent_sandbox.runtime import AgentRuntime
 
@@ -123,18 +125,21 @@ async def _run_benchmark(suite: str, limit: int | None):
         async with AgentRuntime() as runtime:
             results = await runtime.run_benchmark(suite, limit)
 
+    if output:
+        output.write_text(results.model_dump_json(indent=2))
+
     # Display results
     table = Table(title="Benchmark Results")
     table.add_column("Metric", style="cyan")
     table.add_column("Value", style="green")
 
     table.add_row("Total Tests", str(results.total_tests))
-    table.add_row("Passed", str(results.passed))
+    table.add_row("Passed on First Try", str(results.first_try_passed))
+    table.add_row("Passed with Retries", str(results.passed))
     table.add_row("Failed", str(results.failed))
     table.add_row("Success Rate", f"{results.success_rate:.1%}")
     table.add_row("Avg Attempts", f"{results.average_attempts:.2f}")
     table.add_row("Avg Time", f"{results.average_execution_time_ms:.0f}ms")
-    table.add_row("vs Baseline", f"{results.improvement_over_baseline:+.1f}%")
 
     console.print(table)
 

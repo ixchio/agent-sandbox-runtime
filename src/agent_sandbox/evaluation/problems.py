@@ -269,8 +269,8 @@ STRING_PROBLEMS = [
     BenchmarkProblem(
         id="longest-001",
         name="Longest Word",
-        task="Find the longest word in 'The quick brown fox jumps over the lazy dog'. Print it.",
-        expected_contains=["jumps", "quick", "brown"],  # All 5 letters
+        task="Find the longest word in 'The quick brown fox jumped over the lazy dog'. Print it.",
+        expected_contains=["jumped"],
         difficulty="easy",
         category="strings",
     ),

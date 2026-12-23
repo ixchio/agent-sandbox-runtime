@@ -4,6 +4,8 @@ Tests for Benchmark Problems
 
 import pytest
 
+from agent_sandbox.contracts.agent_output import BenchmarkResult
+from agent_sandbox.evaluation.metrics import MetricsCollector
 from agent_sandbox.evaluation.problems import (
     BENCHMARK_PROBLEMS,
     PROBLEM_SUITES,
@@ -69,3 +71,27 @@ class TestBenchmarkProblems:
             category="test",
         )
         assert problem.timeout_seconds == 5.0  # Default
+
+
+class TestBenchmarkSummary:
+    """Tests for the numbers the benchmark reports."""
+
+    def test_first_try_and_retries_are_counted_apart(self):
+        """The gap between the two is what the loop adds."""
+        metrics = MetricsCollector()
+        for passed, attempts in [(True, 1), (True, 1), (True, 3), (False, 3)]:
+            metrics.add_result(
+                BenchmarkResult(
+                    test_id="x-001",
+                    test_name="x",
+                    passed=passed,
+                    attempts=attempts,
+                    execution_time_ms=1.0,
+                )
+            )
+
+        summary = metrics.get_summary()
+
+        assert summary.first_try_passed == 2
+        assert summary.passed == 3
+        assert summary.total_tests == 4

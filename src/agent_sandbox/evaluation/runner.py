@@ -109,7 +109,7 @@ class BenchmarkRunner:
             total=summary.total_tests,
             passed=summary.passed,
             success_rate=f"{summary.success_rate:.1%}",
-            improvement=f"{summary.improvement_over_baseline:+.1f}%",
+            first_try_passed=summary.first_try_passed,
         )
 
         return summary
