@@ -193,8 +193,7 @@ git push origin feature/your-feature
 ```
 tests/
 ├── unit/           # Fast, isolated tests
-├── integration/    # Tests with Docker (slower)
-└── e2e/            # End-to-end tests (requires API key)
+└── integration/    # Tests with Docker (slower)
 ```
 
 ### Running Tests
@@ -207,13 +206,13 @@ pytest tests/unit/ -v
 pytest tests/unit/ --cov=src/agent_sandbox --cov-report=html
 
 # Integration tests (requires Docker)
-pytest tests/integration/ -v --slow
+pytest tests/integration/ -v
 
 # Specific test file
 pytest tests/unit/test_providers.py -v
 
 # Specific test
-pytest tests/unit/test_sandbox.py::test_execute_simple -v
+pytest tests/unit/test_loop.py -k stops_after_max_attempts -v
 ```
 
 ### Writing Tests
@@ -238,7 +237,7 @@ async def test_async_operation():
 @pytest.mark.slow
 def test_docker_execution():
     """Integration test requiring Docker."""
-    # This test is skipped unless --slow flag is used
+    # Skip it with: pytest -m "not slow"
     pass
 ```
 

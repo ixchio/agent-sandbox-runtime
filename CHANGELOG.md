@@ -35,7 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### ✨ Features
 
 - **Self-Correcting Agents** - Automatic error recovery and retry mechanisms
-- **Swarm Intelligence** - Multi-agent orchestration with specialized roles (Architect, Coder, Reviewer, Debugger)
+- **Swarm Intelligence** - Multi-agent orchestration with specialized roles (Architect, Coder, Critic, Optimizer, Security)
 - **Sandboxed Execution** - Secure Docker-based code execution with resource limits and network isolation
 - **Multi-Provider LLM Support** - Groq, OpenAI, Anthropic, and Google Gemini integration
 - **LangGraph Orchestration** - State machine-based agent workflows
@@ -44,9 +44,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 🏗️ Architecture
 
-- Modular plugin system for extensibility
 - Contract-based validation for reliability
-- Comprehensive test suite with unit, integration, and E2E tests
+- Unit and integration tests
 - Docker Compose setup for local development
 - Railway deployment configuration
 
