@@ -39,7 +39,7 @@ jobs:
       - name: Run tests
         run: |
           pip install pytest pytest-asyncio pytest-cov
-          pytest tests/ -v --cov=src/agent_sandbox --cov-report=xml || true
+          pytest tests/ -v --cov=src/agent_sandbox --cov-report=xml
 
       - name: Upload coverage
         uses: codecov/codecov-action@v3

@@ -6,13 +6,13 @@ Pydantic models for API contracts.
 """
 
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 from pydantic import BaseModel, Field
 
 
-class JobStatus(str, Enum):
+class JobStatus(StrEnum):
     """Status of an execution job."""
 
     PENDING = "pending"

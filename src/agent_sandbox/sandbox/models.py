@@ -6,12 +6,12 @@ Pydantic models for execution requests and results.
 """
 
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
 
-class ExecutionStatus(str, Enum):
+class ExecutionStatus(StrEnum):
     """Status of code execution."""
 
     PENDING = "pending"
