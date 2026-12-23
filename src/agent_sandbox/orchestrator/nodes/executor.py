@@ -62,7 +62,7 @@ class ExecutorNode:
             return {
                 "execution_result": ExecutionResult(
                     status=ExecutionStatus.ERROR,
-                    stderr="No code provided",
+                    stderr=state.get("reasoning") or "No code provided",
                     exit_code=1,
                 ).model_dump(),
             }

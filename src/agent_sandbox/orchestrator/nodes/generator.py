@@ -31,6 +31,8 @@ OUTPUT FORMAT (JSON):
 
 RETRY_PROMPT = """Fix this broken code.
 
+TASK: {task}
+
 PREVIOUS CODE:
 ```python
 {previous_code}
@@ -57,6 +59,7 @@ class GeneratorNode:
                 api_key=self.settings.get_provider_api_key(),
                 model=self.settings.get_provider_model(),
                 base_url=self.settings.get_provider_base_url(),
+                timeout=self.settings.llm_timeout_seconds,
             )
         return self._provider
 
@@ -74,7 +77,7 @@ class GeneratorNode:
             prev_code = state.get("code", "")
             error = state.get("critique", "") or self._extract_error(state)
             system = SYSTEM_PROMPT
-            user = RETRY_PROMPT.format(previous_code=prev_code, error_context=error)
+            user = RETRY_PROMPT.format(task=task, previous_code=prev_code, error_context=error)
 
         try:
             resp = await self.provider.generate_json(
@@ -101,12 +104,21 @@ class GeneratorNode:
 
     def _parse(self, content: str) -> AgentOutput:
         try:
-            return AgentOutput(**json.loads(content))
-        except (json.JSONDecodeError, ValueError):
+            data = json.loads(content)
+        except json.JSONDecodeError:
             code = content
             if "```python" in content:
                 code = content.split("```python")[1].split("```")[0].strip()
             return AgentOutput(code=code, dependencies=[], reasoning="Extracted", confidence=0.5)
+
+        try:
+            return AgentOutput(**data)
+        except ValueError:
+            # Keep the code when only the reasoning or confidence is off. The safety
+            # check runs again here, so blocked code still raises and gets a retry.
+            return AgentOutput(
+                code=data["code"], dependencies=[], reasoning="Extracted", confidence=0.5
+            )
 
     def _extract_error(self, state: dict) -> str:
         result = state.get("execution_result")

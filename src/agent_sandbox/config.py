@@ -40,6 +40,9 @@ class Settings(BaseSettings):
     cerebras_model: str = "llama-3.3-70b"
     ollama_base_url: str = "http://localhost:11434"
 
+    # Time limit for one model call. Raise it for local models on a slow machine.
+    llm_timeout_seconds: float = Field(default=30.0, ge=1.0)
+
     # Sandbox
     sandbox_timeout_seconds: float = Field(default=5.0, ge=1.0, le=60.0)
     sandbox_memory_limit_mb: int = Field(default=256, ge=64, le=2048)

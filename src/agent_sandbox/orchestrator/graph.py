@@ -47,7 +47,7 @@ Visual Representation:
               └─────────┘
 """
 
-from typing import Any
+from typing import Any, TypedDict
 
 import structlog
 from langgraph.graph import END, StateGraph
@@ -62,8 +62,29 @@ from agent_sandbox.sandbox.manager import SandboxManager
 logger = structlog.get_logger()
 
 
-# Type for the state dict used in the graph
-GraphState = dict[str, Any]
+class GraphState(TypedDict, total=False):
+    """
+    State shared by every step of the loop.
+
+    This has to be a TypedDict. With a plain dict, LangGraph replaces the whole
+    state with whatever a node returns, so a retry would lose the task, the code
+    and the attempt counter. With named fields, each node only updates its own.
+    """
+
+    task: str
+    code: str
+    dependencies: list[str]
+    reasoning: str
+    confidence: float
+    execution_result: dict[str, Any] | None
+    critique: str | None
+    should_retry: bool
+    attempt: int
+    max_attempts: int
+    history: list[dict[str, Any]]
+    completed: bool
+    success: bool
+    final_output: str | None
 
 
 def create_agent_graph(
