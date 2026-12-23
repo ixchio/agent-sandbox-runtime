@@ -134,6 +134,24 @@ print(fibonacci(10))
         assert result.exit_code != 0
         assert "Network is unreachable" in result.stderr
 
+    async def test_files_cannot_fill_the_disk(self, sandbox_manager):
+        """Only /tmp takes files. It lives in memory and stops at 64 MB."""
+        code = """
+def write(path, megabytes):
+    try:
+        with open(path, "wb") as f:
+            for _ in range(megabytes):
+                f.write(bytes(1024 * 1024))
+        return "written"
+    except OSError as error:
+        return error.strerror
+
+print(write("/var/tmp/file", 1), write("/tmp/small", 1), write("/tmp/big", 100), sep=" | ")
+"""
+        result = await sandbox_manager.execute(ExecutionRequest(code=code))
+
+        assert result.stdout == "Read-only file system | written | No space left on device\n"
+
     async def test_fork_bomb_is_stopped(self, sandbox_manager):
         """The process limit is reached long before 1000 processes."""
         code = """

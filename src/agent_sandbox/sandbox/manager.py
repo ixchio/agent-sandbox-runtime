@@ -8,18 +8,16 @@ This is the CORE INFRASTRUCTURE component that proves you can build
 production-grade systems, not just prompt LLMs.
 
 Key Features:
-- Microsecond container startup with pre-warmed pool
 - Configurable timeouts with graceful termination
 - Resource isolation (CPU, memory, network)
 - stdout/stderr capture with structured output
 - Automatic cleanup on crash/timeout
-- Container pooling for performance
 
 Security Model:
 - No network access by default
 - Read-only filesystem (except /tmp)
 - No privileged operations
-- Strict resource quotas
+- Strict resource quotas, 64 MB for files
 - Automatic container destruction
 """
 
@@ -320,7 +318,8 @@ class SandboxManager:
             pids_limit=128,  # Stops fork bombs
             # Security constraints
             network_disabled=not request.network_enabled,
-            read_only=False,  # Allow /tmp writes
+            read_only=True,
+            tmpfs={"/tmp": "size=64m"},  # In memory, never on the host
             user="nobody",
             # No privileged access
             privileged=False,
