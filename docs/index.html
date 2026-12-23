@@ -573,22 +573,11 @@
       <p class="lead">Get running in under 2 minutes</p>
 
       <div class="tabs">
-        <button class="tab active" onclick="showTab('docker')">Docker</button>
-        <button class="tab" onclick="showTab('local')">Local Install</button>
+        <button class="tab active" onclick="showTab('local')">Local Install</button>
         <button class="tab" onclick="showTab('api')">API Server</button>
       </div>
 
-      <div id="docker" class="tab-content active">
-        <div class="code-block">
-          <div class="code-header">
-            <span class="title">One-line Docker run</span>
-            <span class="lang">bash</span>
-          </div>
-          <pre><code>docker run -e GROQ_API_KEY=your_key ghcr.io/ixchio/agent-sandbox-runtime</code></pre>
-        </div>
-      </div>
-
-      <div id="local" class="tab-content">
+      <div id="local" class="tab-content active">
         <div class="code-block">
           <div class="code-header">
             <span class="title">Local installation</span>

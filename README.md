@@ -25,7 +25,7 @@ Most AI agents are like eager interns: they write code, hand it to you, and pray
 
 **Agent Sandbox Runtime** is different. It's a **secure, self-correcting runtime** that treats code generation like a loop, not a one-off:
 
-1.  **Generate** code (using extensive Swarm Intelligence 🐝)
+1.  **Generate** code with the model you pick 🤖
 2.  **Execute** inside a locked-down Docker container 🔒
 3.  **Explode?** 💥 Catch the error, analyze the stack trace.
 4.  **Fix it.** 🛠️ Rewrite the code.
@@ -51,11 +51,12 @@ graph LR
 ```
 
 
-### 🧠 Swarm Intelligence `[Activated]`
-It's not just one LLM. It's a council of specialized agents working in a peer-to-peer structure:
+### 🧠 Swarm Intelligence `[Optional]`
+A separate module, `agent_sandbox.swarm`, gives one task to a council of specialized agents. The main loop does not use it.
 *   🎩 **The Architect** - Plans the structure.
 *   💻 **The Coder** - Writes the raw Python.
 *   🧐 **The Critic** - Hunts for logic bugs.
+*   ⚡ **The Optimizer** - Makes it faster and cleaner.
 *   🛡️ **The Security** - Ensures no shenanigans (rm -rf /).
 
 ---
@@ -65,9 +66,9 @@ It's not just one LLM. It's a council of specialized agents working in a peer-to
 Under the hood, this isn't just a wrapper. It's a full-blown runtime environment.
 
 ### 🛡️ The Safety Contract (Sandboxing)
-Every line of code runs inside an ephemeral Docker container.
+Every line of code runs inside an ephemeral Docker container. These are the defaults, and `.env` can change the memory, CPU and time limits.
 *   **No Network Access:** Code cannot call home or download malware. `[OFFLINE]`
-*   **Resource Limits:** Capped at 512MB RAM / 0.5 CPU. No fork bombs. `[CAPPED]`
+*   **Resource Limits:** Capped at 256MB RAM / 0.5 CPU / 128 processes. No fork bombs. `[CAPPED]`
 *   **Timeouts:** Hard cut-off at 5 seconds. No infinite loops. `[STRICT]`
 *   **Ephemeral:** Container dies immediately after execution. No persistence. `[CLEAN]`
 
@@ -79,10 +80,10 @@ Switch intelligence providers instantly via `.env`. logic remains the same.
 *   `OLLAMA` (DeepSeek Coder / Qwen) - *100% Local & Private*
 
 ### 💾 Memory & State (LangGraph)
-Uses graph-based state management to persist the conversation context and learning history during the reflection loop.
-*   **Checkpointing:** Resumes from last failed state.
-*   **Reflection History:** Remembers *why* previous 2 attempts failed.
-*   **Structured Output:** Enforced JSON schema for all internal communication.
+A LangGraph state machine carries the whole context through the reflection loop.
+*   **Retry Context:** Every retry gets the task, the last code and what went wrong.
+*   **Attempt History:** The result keeps the earlier attempts, with their errors and critiques.
+*   **Structured Output:** Models answer in JSON, and the code passes a safety check before it runs.
 
 
 ---
@@ -120,13 +121,7 @@ agent-sandbox benchmark --suite full
 
 Get up and running faster than you can say "Segmentational Fault".
 
-### Option 1: The "I have Docker" Way (Recommended) 🐳
-
-```bash
-docker run -e GROQ_API_KEY=your_key ghcr.io/ixchio/agent-sandbox-runtime
-```
-
-### Option 2: The "Hacker" Way (Local) 💻
+You need Docker running, and one model: a free [Groq](https://console.groq.com) key, or a local one through [Ollama](https://ollama.com).
 
 ```bash
 # 1. Clone the Scroll
@@ -136,13 +131,16 @@ cd agent-sandbox-runtime
 # 2. Summon Dependencies
 pip install -e .
 
-# 3. Configure Your Mana (API Keys)
-cp .env.example .env
-# (Add your key: GROQ_API_KEY, OPENAI_API_KEY, etc.)
+# 3. Configure Your Mana
+export GROQ_API_KEY=your_key
+# or go local, no key needed:
+# ollama pull qwen2.5-coder:7b && export LLM_PROVIDER=ollama
 
 # 4. Cast Spell
 agent-sandbox run "Calculate the first 10 prime numbers"
 ```
+
+`.env.example` lists every setting. Copy it to `.env` to keep yours.
 
 ---
 
@@ -155,6 +153,7 @@ Adjust your runtime environment via `.env` or environment variables.
 | `LLM_PROVIDER` | Choose your champion: `groq`, `openai`, `anthropic`, `ollama` | `groq` |
 | `MAX_REFLEXION_ATTEMPTS` | How many times to try fixing bugs before giving up? | `3` |
 | `SANDBOX_TIMEOUT_SECONDS` | Max execution time (prevent infinite loops) | `5.0` |
+| `LLM_TIMEOUT_SECONDS` | How long one model call may take. Raise it for local models on a slow machine | `30.0` |
 
 ---
 
