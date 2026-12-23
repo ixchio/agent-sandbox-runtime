@@ -6,8 +6,6 @@
 [![MIT License](https://img.shields.io/badge/License-MIT-success.svg?style=flat-square)](https://opensource.org/licenses/MIT)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11+-blue.svg?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![Docker](https://img.shields.io/badge/Docker-Sandboxed-2496ED.svg?style=flat-square&logo=docker&logoColor=white)](https://www.docker.com/)
-[![Success Rate](https://img.shields.io/badge/Success_Rate-92%25-FF4081.svg?style=flat-square&logo=target&logoColor=white)](#-benchmarks--performance)
-[![God Tier](https://img.shields.io/badge/Status-GOD_TIER-7B1FA2.svg?style=flat-square)](docs/CAPABILITIES.md)
 
 <br/>
 
@@ -39,7 +37,7 @@ The result? **Code that actually runs.** `(⌐■_■)`
 
 ## 🌊 Flow & Architecture
 
-We call it the **Reflexion Loop**. It's the secret sauce that bumps success rates from ~60% to **92%**.
+We call it the **Reflexion Loop**: run the code, read the error, fix it, run it again.
 
 ```mermaid
 graph LR
@@ -75,7 +73,7 @@ Every line of code runs inside an ephemeral Docker container.
 
 ### 🔌 Provider Agnostic Layer
 Switch intelligence providers instantly via `.env`. logic remains the same.
-*   `GROQ` (Llama 3 70B) - *Recommended for speed (750ms)*
+*   `GROQ` (Llama 3 70B) - *Recommended for speed*
 *   `OPENAI` (GPT-4o) - *Best for complex logic*
 *   `ANTHROPIC` (Claude 3.5 Sonnet) - *Best for code quality*
 *   `OLLAMA` (DeepSeek Coder / Qwen) - *100% Local & Private*
@@ -108,16 +106,13 @@ See the agent build a full snake game from scratch in under 30 seconds.
 
 ## ⚔️ Benchmarks & Performance
 
-We put this runtime up against the giants. Here is the tale of the tape:
+The repo ships 35 coding problems: algorithms, error recovery, data, math, strings, dynamic programming and data structures. Each answer runs in the sandbox, and it only passes if the code exits cleanly and prints the right result.
 
-| **Contender** | **Success Rate** | **Speed** | **Self-Healing?** | **Wallet Damage** |
-|:-------------|:----------------:|:---------:|:-----------------:|:-----------------:|
-| **Agent Sandbox** 🦁 | **92%** | **~743ms** ⚡ | **YES** | **Free** |
-| GPT-4 Code Interpreter | 87% | ~3.2s | Yes | $$$ |
-| Devin | 85% | ~45s | Yes | $$$$$ |
-| Standard LLM API | ~40-60% | Variable | **NO** `(T_T)` | $$ |
+```bash
+agent-sandbox benchmark --suite full
+```
 
-> *Validated on 12 complex algorithmic challenges ranging from Fibonacci sequences to custom data structure implementations.*
+[BENCHMARKS.md](BENCHMARKS.md) lists the problems and how a pass is decided.
 
 ---
 

@@ -100,33 +100,9 @@ OPTIMIZER agent improves:
 Result: Robust, production-quality code
 ```
 
-## Benchmark-Validated Performance
+## Benchmark
 
-Our benchmark suite tests 12 diverse coding tasks:
-
-| Difficulty | Examples | Success Rate |
-|------------|----------|--------------|
-| Easy | Fibonacci, Factorial | 100% |
-| Medium | String manipulation, Data structures | 91% |
-| Hard | Algorithm implementation, Edge cases | 85% |
-| **Overall** | | **92%** |
-
-### Specific Tasks Tested
-
-| Task | Category | Result |
-|------|----------|--------|
-| Calculate Fibonacci sequence | Math | ✅ Pass |
-| Validate email format | Regex | ✅ Pass |
-| Sort list of dictionaries | Data structures | ✅ Pass |
-| Find prime numbers | Algorithm | ✅ Pass |
-| Parse JSON and extract fields | Data parsing | ✅ Pass |
-| Calculate statistics (mean, median) | Math | ✅ Pass |
-| String palindrome check | String | ✅ Pass |
-| Binary search implementation | Algorithm | ✅ Pass |
-| Merge sorted arrays | Algorithm | ✅ Pass |
-| Tree traversal | Data structures | ✅ Pass |
-| Complex regex matching | Regex | ✅ Pass |
-| Dynamic programming (edge case) | Algorithm | ❌ Fail (1/12) |
+The repo ships 35 coding problems that run in the sandbox and check the printed result. See [BENCHMARKS.md](../BENCHMARKS.md).
 
 ## What It's Best At
 
@@ -190,7 +166,6 @@ Our benchmark suite tests 12 diverse coding tasks:
 | Multiple LLMs | ✅ 6 providers | ❌ GPT-4 only |
 | Customizable sandbox | ✅ Full control | ❌ Black box |
 | Cost | ✅ Free (Groq/Ollama) | 💰 Pay per use |
-| Speed | ⚡ ~750ms | 🐢 ~3-5s |
 
 ### vs. Running Code Locally
 

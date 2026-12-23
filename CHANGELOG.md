@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### ✨ Features
 
-- **Self-Correcting Agents** - 92% success rate with automatic error recovery and retry mechanisms
+- **Self-Correcting Agents** - Automatic error recovery and retry mechanisms
 - **Swarm Intelligence** - Multi-agent orchestration with specialized roles (Architect, Coder, Reviewer, Debugger)
 - **Sandboxed Execution** - Secure Docker-based code execution with resource limits and network isolation
 - **Multi-Provider LLM Support** - Groq, OpenAI, Anthropic, and Google Gemini integration
