@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- Every retry gets the task, the last code and the error, and the loop stops after 3 attempts
+- Default models that providers had shut down, including the Groq one in the Quick Start
+- `agent-sandbox serve` crashed at startup
+- One benchmark answer key rejected a correct answer
+
+### Changed
+- The sandbox stops at 128 processes, and its filesystem is read-only except for 64 MB in `/tmp`
+- The benchmark reports first try and with retries, and `--output` saves every result
+
+### Added
+- `LLM_TIMEOUT_SECONDS`, for local models on slow machines
+- Measured results for Qwen2.5-Coder 7B and 1.5B
+
+### Removed
+- Scores that were never measured, and the scripts that printed them
+- Claims about features that are not in the code: a container pool, vector memory, checkpoints and Redis caching
+
 ## [1.0.0] - 2025-12-19
 
 ### 🎉 Initial Release
@@ -17,10 +37,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Swarm Intelligence** - Multi-agent orchestration with specialized roles (Architect, Coder, Reviewer, Debugger)
 - **Sandboxed Execution** - Secure Docker-based code execution with resource limits and network isolation
 - **Multi-Provider LLM Support** - Groq, OpenAI, Anthropic, and Google Gemini integration
-- **LangGraph Orchestration** - State machine-based agent workflows with checkpoint persistence
-- **Vector Memory** - Qdrant-powered semantic memory for context retrieval
+- **LangGraph Orchestration** - State machine-based agent workflows
 - **Real-time Streaming** - WebSocket-based live output streaming
-- **Production Ready** - FastAPI backend with Redis caching and comprehensive logging
+- **API Server** - FastAPI backend with structured logging
 
 ### 🏗️ Architecture
 
