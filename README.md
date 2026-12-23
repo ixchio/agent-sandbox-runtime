@@ -88,15 +88,42 @@ A LangGraph state machine carries the whole context through the reflection loop.
 
 ---
 
-## 🎨 Visual Showcase
+## 🎨 Showcase
 
-| The Awakening (Swarm Init) 🌌 | Code Alchemy (Generation) ⚗️ |
-|:-----------------------------:|:----------------------------:|
-| ![Swarm Init](docs/screenshots/demo_1_swarm_init.png) | ![Code Gen](docs/screenshots/demo_2_code_generation.png) |
+### 🔁 One Real Run
 
-| The Solution 📜 | Victory (Result) 🏆 |
-|:------------------:|:-----------------------:|
-| ![Solution](docs/screenshots/demo_3_solution.png) | ![Result](docs/screenshots/demo_4_result.png) |
+Qwen2.5-Coder 7B, running locally on 4 CPU cores, was asked: *"Write a recursive function for the nth Fibonacci number and print the 40th."*
+
+**Try 1** wrote the obvious version:
+
+```python
+def fibonacci(n):
+    if n <= 0:
+        return 0
+    elif n == 1:
+        return 1
+    else:
+        return fibonacci(n-1) + fibonacci(n-2)
+
+print(fibonacci(40))
+```
+
+💥 `Execution timed out after 5074ms`. The sandbox stopped it.
+
+🧐 The review: *"The function is inefficient due to repeated calculations. [...] Use memoization to store the results of previous calculations and avoid redundant computations."*
+
+**Try 2** remembered what it had already worked out:
+
+```python
+def fibonacci(n, memo={0: 0, 1: 1}):
+    if n not in memo:
+        memo[n] = fibonacci(n-1, memo) + fibonacci(n-2, memo)
+    return memo[n]
+
+print(fibonacci(40))
+```
+
+✅ `102334155`
 
 ### 🎬 Witness the Magic
 See the agent build a full snake game from scratch in under 30 seconds.
@@ -107,13 +134,18 @@ See the agent build a full snake game from scratch in under 30 seconds.
 
 ## ⚔️ Benchmarks & Performance
 
-The repo ships 35 coding problems: algorithms, error recovery, data, math, strings, dynamic programming and data structures. Each answer runs in the sandbox, and it only passes if the code exits cleanly and prints the right result.
+The repo ships 35 small coding problems: algorithms, error recovery, data, math, strings, dynamic programming and data structures. Each answer runs in the sandbox, and it only passes if the code exits cleanly and prints the right result.
+
+| Model, running locally on a CPU | First try | With retries |
+|:--------------------------------|:---------:|:------------:|
+| Qwen2.5-Coder 7B (the default for Ollama) | 34 / 35 | **35 / 35** |
+| Qwen2.5-Coder 1.5B | 27 / 35 | **29 / 35** |
 
 ```bash
-agent-sandbox benchmark --suite full
+agent-sandbox benchmark --suite full --output results.json
 ```
 
-[BENCHMARKS.md](BENCHMARKS.md) lists the problems and how a pass is decided.
+[BENCHMARKS.md](BENCHMARKS.md) has the setup, what failed and why, and the raw results.
 
 ---
 

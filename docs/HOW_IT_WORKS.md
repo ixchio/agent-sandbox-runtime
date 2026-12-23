@@ -105,62 +105,44 @@ class ReflexionLoop:
 
 ### Real Example: Self-Correction in Action
 
-**Task**: "Calculate the 10th Fibonacci number"
+One real run of Qwen2.5-Coder 7B, through Ollama on 4 CPU cores.
+
+**Task**: "Write a recursive function for the nth Fibonacci number and print the 40th."
 
 **Attempt 1** (LLM generates):
 ```python
 def fibonacci(n):
-    if n <= 1:
-        return n
-    return fibonacci(n-1) + fibonacci(n-2)
+    if n <= 0:
+        return 0
+    elif n == 1:
+        return 1
+    else:
+        return fibonacci(n-1) + fibonacci(n-2)
 
-print(fibonacci(10))
-```
-
-**Execution**: ✅ Success (output: `55`)
-
----
-
-**Task**: "Read data from users.json and print usernames"
-
-**Attempt 1** (LLM generates):
-```python
-import json
-with open('users.json') as f:
-    data = json.load(f)
-for user in data:
-    print(user['username'])
+print(fibonacci(40))
 ```
 
 **Execution**: ❌ Failed
 ```
-FileNotFoundError: [Errno 2] No such file or directory: 'users.json'
+Execution timed out after 5074ms
 ```
 
 **Critique** (LLM analyzes):
-```
-The code assumes 'users.json' exists. In a sandbox environment, no files 
-exist by default. The code should either:
-1. Create sample data inline
-2. Handle the FileNotFoundError gracefully
-```
+> The function is inefficient due to repeated calculations. The recursive calls for fibonacci(n-1) and fibonacci(n-2) are made multiple times, leading to a significant increase in the number of function calls as n increases.
+>
+> Use memoization to store the results of previous calculations and avoid redundant computations. This can be achieved using a dictionary to cache the results of the function calls.
 
 **Attempt 2** (LLM self-corrects):
 ```python
-import json
+def fibonacci(n, memo={0: 0, 1: 1}):
+    if n not in memo:
+        memo[n] = fibonacci(n-1, memo) + fibonacci(n-2, memo)
+    return memo[n]
 
-# Create sample data since file doesn't exist in sandbox
-sample_data = [
-    {"username": "alice", "id": 1},
-    {"username": "bob", "id": 2},
-    {"username": "charlie", "id": 3}
-]
-
-for user in sample_data:
-    print(user['username'])
+print(fibonacci(40))
 ```
 
-**Execution**: ✅ Success
+**Execution**: ✅ Success (output: `102334155`)
 
 ## Docker Sandbox Deep Dive
 
